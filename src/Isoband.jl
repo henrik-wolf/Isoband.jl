@@ -5,6 +5,13 @@ using isoband_jll
 
 export isobands, isolines
 
+# collecting (should) but does not guarantee return type of Array 
+to_array(x::Vector{Float64}) = x
+to_array(x::Matrix{Float64}) = x
+function to_array(x)
+    x_arr = Array{Float64}(undef, size(x))
+    copyto!(x_arr, x)
+end
 
 struct ReturnValue
     xs::Ptr{Cdouble}
@@ -29,7 +36,7 @@ function isobands(xs, ys, zs, low::Real, high::Real)
 end
 
 function isobands(xs::AbstractVector, ys::AbstractVector, zs::AbstractMatrix, lows::AbstractVector, highs::AbstractVector)
-    isobands(Float64.(xs), Float64.(ys), Float64.(zs), Float64.(lows), Float64.(highs))
+    isobands(to_array(xs), to_array(ys), to_array(zs), to_array(lows), to_array(highs))
 end
 
 """
@@ -105,7 +112,7 @@ function isolines(xs, ys, zs, value::Real)
 end
 
 function isolines(xs::AbstractVector, ys::AbstractVector, zs::AbstractMatrix, values::AbstractVector)
-    isolines(Float64.(xs), Float64.(ys), Float64.(zs), Float64.(values))
+    isolines(to_array(xs), to_array(ys), to_array(zs), to_array(values))
 end
 
 """
